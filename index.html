@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>the blank</title>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500&display=swap');
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Pretendard', sans-serif;
+    overflow: hidden;
+    color: #FF4B4B;
+    background: #B9E5C4;
+  }
+
+  #background-video {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    min-width: 100%;
+    min-height: 100%;
+    object-fit: cover;
+    z-index: -1;
+  }
+
+  .container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    transform: translateY(-80px);
+    position: relative;
+    z-index: 1;
+  }
+
+  h2 {
+    font-size: 40px;
+    font-weight: 500;
+    margin-bottom: 40px;
+    text-align: left;
+    color: #FF4B4B;
+    width: 1240px;
+  }
+
+  h2 span {
+    font-size: 30px;
+    opacity: 1;
+  }
+
+  .input-box {
+    display: flex;
+    align-items: center;
+    border: 3px solid #FF4B4B;
+    border-radius: 80px;
+    padding: 14px 30px;
+    width: 1240px;
+  }
+
+  input {
+    flex: 1;
+    font-size: 38px;
+    color: #FF4B4B;
+    background: transparent;
+    border: none;
+    outline: none;
+    caret-color: #FF4B4B;
+  }
+
+  input::placeholder {
+    color: rgba(255, 75, 75, 0.202);
+    text-align: center;
+  }
+
+  .refresh-btn {
+    font-size: 70px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: #FF4B4B;
+    line-height: 1;
+    position: relative;
+    top: -2px;
+    transition: transform 0.2s ease;
+  }
+
+  .refresh-btn:hover {
+    transform: rotate(90deg);
+  }
+
+  .tip {
+    position: absolute;
+    bottom: 70px;
+    width: 100%;
+    text-align: center;
+    font-size: 25px;
+    color: #FF4B4B;
+  }
+
+  .decor-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .decor-cube {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    transform-origin: 50% 50%;
+    opacity: 0.9;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.08));
+    will-change: transform, opacity;
+  }
+
+  @keyframes slow-spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+</style>
+</head>
+
+<body>
+  <video autoplay loop muted playsinline id="background-video">
+    <source src="background_gradient.mp4" type="video/mp4">
+  </video>
+
+  <div class="decor-layer" id="decorLayer" aria-hidden="true"></div>
+
+  <div class="container">
+    <h2 id="question">
+      오늘 무슨 음악을 들었나요?
+      <span>What music did you listen to today?</span>
+    </h2>
+
+    <div class="input-box">
+      <input id="answer" type="text" maxlength="20" placeholder="Type your answer and press Enter" />
+      <button class="refresh-btn" id="refresh">↻</button>
+    </div>
+  </div>
+
+  <div class="tip">Tip. “ 진짜 ”를 찾으세요. Find the real one.</div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const questions = [
+        { ko: "오늘 무슨 음악을 들었나요?", en: " What music did you listen to today?" },
+        { ko: "지금 기분을 한 단어로 표현한다면?", en: " Describe your mood in one word." },
+        { ko: "오늘 하루를 색으로 표현한다면?", en: " If today were a color, what would it be?" },
+        { ko: "오늘 가장 기억에 남는 순간은?", en: " What moment stood out to you today?" },
+        { ko: "오늘 아침식사를 했나요?", en: " Did you eat breakfast today?" },
+        { ko: "지금 듣고 싶은 노래는?", en: " What song do you want to hear now?" },
+        { ko: "오늘 본 하늘은 어땠나요?", en: " How was the sky today?" },
+        { ko: "오늘의 작은 목표가 있나요?", en: " Do you have a small goal for today?" },
+        { ko: "지금 떠오르는 단어는?", en: " What word comes to your mind now?" },
+        { ko: "오늘 기분 좋은 순간이 있었나요?", en: " Did you have a good moment today?" }
+      ];
+
+      let lastIndex = 0;
+      const qEl = document.getElementById("question");
+      const refreshBtn = document.getElementById("refresh");
+      const answer = document.getElementById("answer");
+      const decorLayer = document.getElementById('decorLayer');
+      const container = document.querySelector('.container');
+
+      // 새 질문 버튼
+      function changeQuestion() {
+        let newIndex;
+        do {
+          newIndex = Math.floor(Math.random() * questions.length);
+        } while (newIndex === lastIndex);
+        lastIndex = newIndex;
+
+        qEl.innerHTML = `${questions[newIndex].ko} <span>${questions[newIndex].en}</span>`;
+        answer.value = "";
+      }
+
+      refreshBtn.addEventListener("click", changeQuestion);
+
+      // 엔터 입력 시 3초간 문구 표시
+      answer.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const originalPlaceholder = answer.placeholder;
+          answer.value = "키보드를 다시 숨겨주세요 :)";
+          answer.style.color = "rgba(255, 75, 75, 0.7)";
+
+          setTimeout(() => {
+            answer.value = "";
+            answer.style.color = "#FF4B4B";
+            answer.placeholder = originalPlaceholder;
+          }, 3500);
+        }
+      });
+
+      // 🎲 큐빅 생성 스크립트
+      const CUBE_SRC = './blank/cubic.png';
+      const COUNT = 8;
+
+      const vw = () => Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+      const vh = () => Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+
+      function getAvoidRect() {
+        const r = container.getBoundingClientRect();
+        const padX = 30, padY = 30;
+        return { left: r.left - padX, top: r.top - padY, right: r.right + padX, bottom: r.bottom + padY };
+      }
+
+      function intersectsAvoid(x, y, w, h, avoid) {
+        return !(x + w < avoid.left || x > avoid.right || y + h < avoid.top || y > avoid.bottom);
+      }
+
+      const rand = (min, max) => Math.random() * (max - min) + min;
+      const randint = (min, max) => Math.floor(rand(min, max + 1));
+
+      function createCubes() {
+        decorLayer.innerHTML = '';
+        const avoid = getAvoidRect();
+        const maxAttemptsPerCube = 30;
+        for (let i = 0; i < COUNT; i++) {
+          let attempts = 0;
+          let placed = false;
+          while (!placed && attempts < maxAttemptsPerCube) {
+            attempts++;
+            const size = randint(28, 56);
+            const x = rand(12, vw() - size - 12);
+            const y = rand(12, vh() - size - 12);
+            if (!intersectsAvoid(x, y, size, size, avoid)) {
+              const img = document.createElement('img');
+              img.src = CUBE_SRC;
+              img.className = 'decor-cube';
+              img.style.width = `${size}px`;
+              img.style.height = `${size}px`;
+              img.style.left = `${x}px`;
+              img.style.top = `${y}px`;
+              img.style.opacity = (rand(0.7, 0.95)).toFixed(2);
+              img.style.animation = `slow-spin ${randint(12, 28)}s linear infinite ${Math.random() < 0.5 ? 'normal' : 'reverse'}`;
+              decorLayer.appendChild(img);
+              placed = true;
+            }
+          }
+        }
+      }
+
+      createCubes();
+
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(createCubes, 250);
+      });
+    });
+  </script>
+</body>
+</html>
